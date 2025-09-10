@@ -3,40 +3,208 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calculadora de Projetos</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Calculadora de Valores de Projetos</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
+        /* Reset e Estilos Globais */
         body {
             font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* cinza claro */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 1rem;
+            box-sizing: border-box;
         }
-        /* Estilo para inputs number sem setas */
-        input[type=number]::-webkit-inner-spin-button,
-        input[type=number]::-webkit-outer-spin-button {
+
+        /* Container Principal da Calculadora */
+        .calculator-container {
+            width: 100%;
+            max-width: 42rem; /* 672px */
+            background-color: white;
+            border-radius: 1rem; /* 16px */
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem; /* 24px */
+        }
+        @media (min-width: 768px) {
+            .calculator-container {
+                padding: 2rem; /* 32px */
+            }
+        }
+
+        /* Título */
+        h1 {
+            font-size: 1.5rem; /* 24px */
+            font-weight: 700;
+            color: #1f2937; /* cinza escuro */
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 1.5rem; /* 24px */
+        }
+        @media (min-width: 768px) {
+            h1 {
+                font-size: 1.875rem; /* 30px */
+            }
+        }
+
+        /* Abas de Navegação */
+        .tabs-nav {
+            display: flex;
+            border-bottom: 1px solid #e5e7eb; /* cinza */
+            margin-bottom: 1.5rem; /* 24px */
+        }
+        .tab-button {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            text-align: center;
+            font-weight: 600;
+            color: #4b5563; /* cinza médio */
+            border: none;
+            background-color: transparent;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: color 0.2s, background-color 0.2s, border-color 0.2s;
+            border-top-left-radius: 0.5rem;
+            border-top-right-radius: 0.5rem;
+        }
+        .tab-button:hover {
+            background-color: #f9fafb; /* cinza muito claro */
+        }
+        .tab-button.active {
+            background-color: #1D4ED8; /* azul */
+            color: white;
+            border-color: #1D4ED8; /* azul */
+        }
+
+        /* Conteúdo das Abas */
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .tab-content > *:not(:last-child) {
+            margin-bottom: 1.5rem; /* 24px */
+        }
+
+
+        /* Seção de Inputs */
+        .inputs-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+        @media (min-width: 768px) {
+            .inputs-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        .input-card {
+            padding: 1rem;
+            background-color: #fefce8; /* amarelo claro */
+            border: 1px solid #fde047; /* amarelo */
+            border-radius: 0.5rem; /* 8px */
+        }
+        .input-card label {
+            display: block;
+            font-size: 0.875rem; /* 14px */
+            font-weight: 500;
+            color: #374151; /* cinza escuro */
+            margin-bottom: 0.25rem; /* 4px */
+        }
+        .input-card input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #d1d5db; /* cinza */
+            border-radius: 0.375rem; /* 6px */
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            box-sizing: border-box;
+            -moz-appearance: textfield;
+        }
+        .input-card input::-webkit-inner-spin-button,
+        .input-card input::-webkit-outer-spin-button {
             -webkit-appearance: none;
             margin: 0;
         }
-        input[type=number] {
-            -moz-appearance: textfield;
+        .input-card input:focus {
+            outline: none;
+            border-color: #3b82f6; /* azul */
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
         }
-        .tab-active {
-            background-color: #1D4ED8; /* bg-blue-700 */
-            color: white;
-            border-color: #1D4ED8; /* border-blue-700 */
+
+        /* Tabela de Resultados */
+        .table-container {
+            overflow-x: auto;
+            border: 1px solid #e5e7eb; /* cinza */
+            border-radius: 0.5rem; /* 8px */
+        }
+        table {
+            min-width: 100%;
+            border-collapse: collapse;
+        }
+        thead {
+            background-color: #f9fafb; /* cinza muito claro */
+        }
+        th, td {
+            padding: 1rem 1.5rem;
+            white-space: nowrap;
+            border-bottom: 1px solid #e5e7eb; /* cinza */
+        }
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+        th {
+            text-align: left;
+            font-size: 0.75rem; /* 12px */
+            font-weight: 500;
+            color: #6b7280; /* cinza médio */
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .text-right {
+            text-align: right;
+        }
+        .font-semibold {
+            font-weight: 600;
+        }
+        .text-gray-600 {
+            color: #4b5563;
+        }
+        .pl-10-equivalent { /* Equivalente a pl-10 */
+            padding-left: 2.5rem; 
+        }
+        /* Destaque linha Valor Bruto */
+        .highlight-bruto {
+            font-weight: 600;
+            color: #1f2937;
+        }
+        /* Destaque linha Valor Líquido (Bruto) */
+        .highlight-liquido-bruto {
+            background-color: #eff6ff; /* azul claro */
+            font-weight: 700;
+            color: #1e40af; /* azul escuro */
+        }
+        /* Destaque linha Valor Líquido (Líquido) */
+        .highlight-liquido-liquido {
+            background-color: #fef9c3; /* amarelo claro */
+            font-weight: 700;
+            color: #854d0e; /* amarelo escuro */
         }
     </style>
 </head>
-<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+<body>
 
-    <div class="w-full max-w-2xl bg-white rounded-2xl shadow-lg p-6 md:p-8">
-        <h1 class="text-2xl md:text-3xl font-bold text-gray-800 text-center mb-6">Calculadora de Ressarcimento de Projetos</h1>
+    <div class="calculator-container">
+        <h1>Calculadora de Valores de Projetos</h1>
 
         <!-- Abas de Navegação -->
-        <div class="flex border-b border-gray-200 mb-6">
-            <button id="tab-bruto" class="flex-1 py-3 px-4 text-center font-semibold text-gray-600 border-b-2 border-transparent hover:bg-gray-50 transition-colors duration-200 rounded-t-lg" onclick="switchTab('bruto')">
+        <div class="tabs-nav">
+            <button id="tab-bruto" class="tab-button" onclick="switchTab('bruto')">
                 Pelo Valor Bruto
             </button>
-            <button id="tab-liquido" class="flex-1 py-3 px-4 text-center font-semibold text-gray-600 border-b-2 border-transparent hover:bg-gray-50 transition-colors duration-200 rounded-t-lg" onclick="switchTab('liquido')">
+            <button id="tab-liquido" class="tab-button" onclick="switchTab('liquido')">
                 Pelo Valor Líquido
             </button>
         </div>
@@ -44,58 +212,56 @@
         <!-- Conteúdo da Calculadora -->
         <div id="calculator-content">
             <!-- Calculadora pelo Valor Bruto -->
-            <div id="content-bruto" class="space-y-6">
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <!-- Inputs -->
-                    <div class="md:col-span-1 p-4 bg-yellow-100 border border-yellow-300 rounded-lg">
-                        <label for="bruto-valor-bruto" class="block text-sm font-medium text-gray-700 mb-1">Valor bruto do projeto (R$)</label>
-                        <input type="number" id="bruto-valor-bruto" class="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" placeholder="4000.00" value="4000">
+            <div id="content-bruto" class="tab-content">
+                <div class="inputs-grid">
+                    <div class="input-card">
+                        <label for="bruto-valor-bruto">Valor bruto do projeto (R$)</label>
+                        <input type="text" id="bruto-valor-bruto" placeholder="R$ 0,00">
                     </div>
-                    <div class="md:col-span-1 p-4 bg-yellow-100 border border-yellow-300 rounded-lg">
-                        <label for="bruto-perc-apoiada" class="block text-sm font-medium text-gray-700 mb-1">Apoiada (%)</label>
-                        <input type="number" id="bruto-perc-apoiada" class="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" placeholder="4.00" value="4">
+                    <div class="input-card">
+                        <label for="bruto-perc-apoiada">Apoiada (%)</label>
+                        <input type="text" id="bruto-perc-apoiada" placeholder="4,00" value="4,00">
                     </div>
-                    <div class="md:col-span-1 p-4 bg-yellow-100 border border-yellow-300 rounded-lg">
-                        <label for="bruto-perc-unidade" class="block text-sm font-medium text-gray-700 mb-1">Unidade (%)</label>
-                        <input type="number" id="bruto-perc-unidade" class="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" placeholder="4.00" value="4">
+                    <div class="input-card">
+                        <label for="bruto-perc-unidade">Unidade (%)</label>
+                        <input type="text" id="bruto-perc-unidade" placeholder="4,00" value="4,00">
                     </div>
                 </div>
 
-                <!-- Tabela de Resultados -->
-                <div class="overflow-x-auto border border-gray-200 rounded-lg">
-                    <table class="min-w-full divide-y divide-gray-200">
-                        <thead class="bg-gray-50">
+                <div class="table-container">
+                    <table>
+                        <thead>
                             <tr>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Descrição</th>
-                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Valor</th>
-                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Ressarcimento (%)</th>
+                                <th>Descrição</th>
+                                <th class="text-right">Valor</th>
+                                <th class="text-right">Ressarcimento (%)</th>
                             </tr>
                         </thead>
-                        <tbody class="bg-white divide-y divide-gray-200">
-                            <tr class="font-semibold text-gray-800">
-                                <td class="px-6 py-4 whitespace-nowrap">Valor bruto do projeto</td>
-                                <td id="bruto-res-bruto" class="px-6 py-4 whitespace-nowrap text-right">R$ 4.000,00</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-right"></td>
+                        <tbody>
+                            <tr class="highlight-bruto">
+                                <td>Valor bruto do projeto</td>
+                                <td id="bruto-res-bruto" class="text-right">R$ 4.000,00</td>
+                                <td class="text-right"></td>
                             </tr>
                             <tr>
-                                <td class="px-6 py-4 whitespace-nowrap">DOA (Ressarcimento)</td>
-                                <td id="bruto-res-doa" class="px-6 py-4 whitespace-nowrap text-right">R$ 320,00</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-right font-semibold">8,00</td>
+                                <td>DOA FAURG</td>
+                                <td id="bruto-res-doa" class="text-right">R$ 320,00</td>
+                                <td class="text-right font-semibold">8,00</td>
                             </tr>
                              <tr>
-                                <td class="pl-10 px-6 py-4 whitespace-nowrap text-gray-600">Apoiada</td>
-                                <td id="bruto-res-apoiada" class="px-6 py-4 whitespace-nowrap text-right">R$ 160,00</td>
-                                <td id="bruto-res-perc-apoiada" class="px-6 py-4 whitespace-nowrap text-right font-semibold">4,00</td>
+                                <td class="pl-10-equivalent text-gray-600">Apoiada</td>
+                                <td id="bruto-res-apoiada" class="text-right">R$ 160,00</td>
+                                <td id="bruto-res-perc-apoiada" class="text-right font-semibold">4,00</td>
                             </tr>
                              <tr>
-                                <td class="pl-10 px-6 py-4 whitespace-nowrap text-gray-600">Unidade</td>
-                                <td id="bruto-res-unidade" class="px-6 py-4 whitespace-nowrap text-right">R$ 160,00</td>
-                                <td id="bruto-res-perc-unidade" class="px-6 py-4 whitespace-nowrap text-right font-semibold">4,00</td>
+                                <td class="pl-10-equivalent text-gray-600">Unidade</td>
+                                <td id="bruto-res-unidade" class="text-right">R$ 160,00</td>
+                                <td id="bruto-res-perc-unidade" class="text-right font-semibold">4,00</td>
                             </tr>
-                            <tr class="bg-blue-50 font-bold text-blue-800">
-                                <td class="px-6 py-4 whitespace-nowrap">Valor líquido das despesas</td>
-                                <td id="bruto-res-liquido" class="px-6 py-4 whitespace-nowrap text-right">R$ 3.360,00</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-right"></td>
+                            <tr class="highlight-liquido-bruto">
+                                <td>Valor líquido das despesas</td>
+                                <td id="bruto-res-liquido" class="text-right">R$ 3.360,00</td>
+                                <td class="text-right"></td>
                             </tr>
                         </tbody>
                     </table>
@@ -103,58 +269,56 @@
             </div>
 
             <!-- Calculadora pelo Valor Líquido -->
-            <div id="content-liquido" class="hidden space-y-6">
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <!-- Inputs -->
-                    <div class="md:col-span-1 p-4 bg-yellow-100 border border-yellow-300 rounded-lg">
-                        <label for="liquido-valor-liquido" class="block text-sm font-medium text-gray-700 mb-1">Valor líquido das despesas (R$)</label>
-                        <input type="number" id="liquido-valor-liquido" class="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" placeholder="4000.00" value="4000">
+            <div id="content-liquido" class="tab-content">
+                <div class="inputs-grid">
+                    <div class="input-card">
+                        <label for="liquido-valor-liquido">Valor líquido das despesas (R$)</label>
+                        <input type="text" id="liquido-valor-liquido" placeholder="R$ 0,00">
                     </div>
-                    <div class="md:col-span-1 p-4 bg-yellow-100 border border-yellow-300 rounded-lg">
-                        <label for="liquido-perc-apoiada" class="block text-sm font-medium text-gray-700 mb-1">Apoiada (%)</label>
-                        <input type="number" id="liquido-perc-apoiada" class="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" placeholder="4.00" value="4">
+                    <div class="input-card">
+                        <label for="liquido-perc-apoiada">Apoiada (%)</label>
+                        <input type="text" id="liquido-perc-apoiada" placeholder="4,00" value="4,00">
                     </div>
-                    <div class="md:col-span-1 p-4 bg-yellow-100 border border-yellow-300 rounded-lg">
-                        <label for="liquido-perc-unidade" class="block text-sm font-medium text-gray-700 mb-1">Unidade (%)</label>
-                        <input type="number" id="liquido-perc-unidade" class="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" placeholder="4.00" value="4">
+                    <div class="input-card">
+                        <label for="liquido-perc-unidade">Unidade (%)</label>
+                        <input type="text" id="liquido-perc-unidade" placeholder="4,00" value="4,00">
                     </div>
                 </div>
                 
-                <!-- Tabela de Resultados -->
-                <div class="overflow-x-auto border border-gray-200 rounded-lg">
-                    <table class="min-w-full divide-y divide-gray-200">
-                        <thead class="bg-gray-50">
+                <div class="table-container">
+                    <table>
+                        <thead>
                             <tr>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Descrição</th>
-                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Valor</th>
-                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Ressarcimento (%)</th>
+                                <th>Descrição</th>
+                                <th class="text-right">Valor</th>
+                                <th class="text-right">Ressarcimento (%)</th>
                             </tr>
                         </thead>
-                        <tbody class="bg-white divide-y divide-gray-200">
-                            <tr class="font-semibold text-gray-800">
-                                <td class="px-6 py-4 whitespace-nowrap">Valor bruto do projeto</td>
-                                <td id="liquido-res-bruto" class="px-6 py-4 whitespace-nowrap text-right">R$ 4.761,90</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-right"></td>
+                        <tbody>
+                            <tr class="highlight-bruto">
+                                <td>Valor bruto do projeto</td>
+                                <td id="liquido-res-bruto" class="text-right">R$ 4.761,90</td>
+                                <td class="text-right"></td>
                             </tr>
                             <tr>
-                                <td class="px-6 py-4 whitespace-nowrap">DOA (Ressarcimento)</td>
-                                <td id="liquido-res-doa" class="px-6 py-4 whitespace-nowrap text-right">R$ 380,95</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-right font-semibold">8,00</td>
+                                <td>DOA FAURG</td>
+                                <td id="liquido-res-doa" class="text-right">R$ 380,95</td>
+                                <td class="text-right font-semibold">8,00</td>
                             </tr>
                              <tr>
-                                <td class="pl-10 px-6 py-4 whitespace-nowrap text-gray-600">Apoiada</td>
-                                <td id="liquido-res-apoiada" class="px-6 py-4 whitespace-nowrap text-right">R$ 190,48</td>
-                                <td id="liquido-res-perc-apoiada" class="px-6 py-4 whitespace-nowrap text-right font-semibold">4,00</td>
+                                <td class="pl-10-equivalent text-gray-600">Apoiada</td>
+                                <td id="liquido-res-apoiada" class="text-right">R$ 190,48</td>
+                                <td id="liquido-res-perc-apoiada" class="text-right font-semibold">4,00</td>
                             </tr>
                              <tr>
-                                <td class="pl-10 px-6 py-4 whitespace-nowrap text-gray-600">Unidade</td>
-                                <td id="liquido-res-unidade" class="px-6 py-4 whitespace-nowrap text-right">R$ 190,48</td>
-                                <td id="liquido-res-perc-unidade" class="px-6 py-4 whitespace-nowrap text-right font-semibold">4,00</td>
+                                <td class="pl-10-equivalent text-gray-600">Unidade</td>
+                                <td id="liquido-res-unidade" class="text-right">R$ 190,48</td>
+                                <td id="liquido-res-perc-unidade" class="text-right font-semibold">4,00</td>
                             </tr>
-                            <tr class="bg-yellow-50 font-bold text-yellow-800">
-                                <td class="px-6 py-4 whitespace-nowrap">Valor líquido das despesas</td>
-                                <td id="liquido-res-liquido" class="px-6 py-4 whitespace-nowrap text-right">R$ 4.000,00</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-right"></td>
+                            <tr class="highlight-liquido-liquido">
+                                <td>Valor líquido das despesas</td>
+                                <td id="liquido-res-liquido" class="text-right">R$ 4.000,00</td>
+                                <td class="text-right"></td>
                             </tr>
                         </tbody>
                     </table>
@@ -193,6 +357,35 @@
         const liquidoResPercUnidade = document.getElementById('liquido-res-perc-unidade');
         const liquidoResLiquido = document.getElementById('liquido-res-liquido');
 
+        // --- NOVAS FUNÇÕES HELPER ---
+
+        // Pega o valor numérico de um texto formatado como "R$ 1.234,56"
+        const getCurrencyValue = (value) => {
+            if (!value || typeof value !== 'string') return 0;
+            const numberString = value.replace(/R\$\s?|\./g, '').replace(',', '.');
+            return parseFloat(numberString) || 0;
+        };
+
+        // Pega o valor numérico de um texto de porcentagem como "4,00"
+        const getPercentValue = (value) => {
+            if (!value || typeof value !== 'string') return 0;
+            return parseFloat(value.replace(',', '.')) || 0;
+        };
+
+        // Formata o input do usuário para o padrão moeda BRL enquanto ele digita
+        const formatCurrencyOnInput = (event) => {
+            const input = event.target;
+            let value = input.value.replace(/\D/g, ''); // Mantém apenas os dígitos
+
+            if (value === "") {
+                input.value = "";
+                return;
+            }
+
+            const valueAsNumber = parseInt(value, 10) / 100;
+            input.value = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valueAsNumber);
+        };
+
 
         // Função para formatar como moeda BRL
         const formatCurrency = (value) => {
@@ -212,18 +405,16 @@
 
         // Função para calcular a partir do Valor Bruto
         function calculateFromBruto() {
-            const valorBruto = parseFloat(brutoValorBrutoInput.value) || 0;
-            const percApoiada = parseFloat(brutoPercApoiadaInput.value) || 0;
-            const percUnidade = parseFloat(brutoPercUnidadeInput.value) || 0;
+            const valorBruto = getCurrencyValue(brutoValorBrutoInput.value);
+            const percApoiada = getPercentValue(brutoPercApoiadaInput.value);
+            const percUnidade = getPercentValue(brutoPercUnidadeInput.value);
 
             const valorDoa = valorBruto * DOA_RATE;
             const valorApoiada = valorBruto * (percApoiada / 100);
             const valorUnidade = valorBruto * (percUnidade / 100);
             
-            // A fórmula deduzida da planilha é: Líquido = Bruto - DOA - Apoiada - Unidade
             const valorLiquido = valorBruto - valorDoa - valorApoiada - valorUnidade;
 
-            // Atualiza a tabela de resultados
             brutoResBruto.textContent = formatCurrency(valorBruto);
             brutoResDoa.textContent = formatCurrency(valorDoa);
             brutoResApoiada.textContent = formatCurrency(valorApoiada);
@@ -235,20 +426,18 @@
 
         // Função para calcular a partir do Valor Líquido
         function calculateFromLiquido() {
-            const valorLiquido = parseFloat(liquidoValorLiquidoInput.value) || 0;
-            const percApoiada = parseFloat(liquidoPercApoiadaInput.value) || 0;
-            const percUnidade = parseFloat(liquidoPercUnidadeInput.value) || 0;
+            const valorLiquido = getCurrencyValue(liquidoValorLiquidoInput.value);
+            const percApoiada = getPercentValue(liquidoPercApoiadaInput.value);
+            const percUnidade = getPercentValue(liquidoPercUnidadeInput.value);
 
             const totalPercRate = DOA_RATE + (percApoiada / 100) + (percUnidade / 100);
             
-            // Evita divisão por zero ou valor maior que 100%
             const valorBruto = totalPercRate >= 1 ? 0 : valorLiquido / (1 - totalPercRate);
 
             const valorDoa = valorBruto * DOA_RATE;
             const valorApoiada = valorBruto * (percApoiada / 100);
             const valorUnidade = valorBruto * (percUnidade / 100);
             
-            // Atualiza a tabela de resultados
             liquidoResBruto.textContent = formatCurrency(valorBruto);
             liquidoResDoa.textContent = formatCurrency(valorDoa);
             liquidoResApoiada.textContent = formatCurrency(valorApoiada);
@@ -260,35 +449,30 @@
 
         // Troca de Abas
         function switchTab(tabName) {
-            const tabBruto = document.getElementById('tab-bruto');
-            const tabLiquido = document.getElementById('tab-liquido');
+            const tabBrutoBtn = document.getElementById('tab-bruto');
+            const tabLiquidoBtn = document.getElementById('tab-liquido');
             const contentBruto = document.getElementById('content-bruto');
             const contentLiquido = document.getElementById('content-liquido');
 
             if (tabName === 'bruto') {
-                tabBruto.classList.add('tab-active', 'border-blue-700');
-                tabBruto.classList.remove('text-gray-600', 'border-transparent');
-                
-                tabLiquido.classList.remove('tab-active', 'border-blue-700');
-                tabLiquido.classList.add('text-gray-600', 'border-transparent');
-
-                contentBruto.classList.remove('hidden');
-                contentLiquido.classList.add('hidden');
+                tabBrutoBtn.classList.add('active');
+                tabLiquidoBtn.classList.remove('active');
+                contentBruto.classList.add('active');
+                contentLiquido.classList.remove('active');
                 calculateFromBruto();
             } else {
-                tabLiquido.classList.add('tab-active', 'border-blue-700');
-                tabLiquido.classList.remove('text-gray-600', 'border-transparent');
-                
-                tabBruto.classList.remove('tab-active', 'border-blue-700');
-                tabBruto.classList.add('text-gray-600', 'border-transparent');
-
-                contentLiquido.classList.remove('hidden');
-                contentBruto.classList.add('hidden');
+                tabLiquidoBtn.classList.add('active');
+                tabBrutoBtn.classList.remove('active');
+                contentLiquido.classList.add('active');
+                contentBruto.classList.remove('active');
                 calculateFromLiquido();
             }
         }
 
         // Adiciona os Event Listeners
+        brutoValorBrutoInput.addEventListener('input', formatCurrencyOnInput);
+        liquidoValorLiquidoInput.addEventListener('input', formatCurrencyOnInput);
+
         brutoValorBrutoInput.addEventListener('input', calculateFromBruto);
         brutoPercApoiadaInput.addEventListener('input', calculateFromBruto);
         brutoPercUnidadeInput.addEventListener('input', calculateFromBruto);
@@ -305,3 +489,5 @@
     </script>
 </body>
 </html>
+
+
